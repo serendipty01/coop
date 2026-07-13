@@ -1,4 +1,5 @@
-node_modules/
+# No trailing slash: it would match directories only, not a symlink.
+node_modules
 build/
 .eslintcache
 reports
