@@ -64,7 +64,7 @@ class OrgAPI {
       subject: "You've been invited to join your team on Coop!",
       html: `Hi, and welcome to Coop! Your admin has invited you to join the <strong>${org.name}</strong> Coop team.
       <br /><br />
-      Click on <a href='${url.href}'>this link</a> to get started! The link expires in 24 hours, so please make sure to sign up soon.
+      Click on <a href='${url.href}'>this link</a> to get started! The link expires in 2 weeks, so please make sure to sign up soon.
       <br /><br />
       Best,<br />
       Coop Support Team`,

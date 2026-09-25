@@ -1,11 +1,15 @@
 import { faker } from '@faker-js/faker';
 import { uid } from 'uid';
+import { vi } from 'vitest';
 
+import { type Dependencies } from '../../iocContainer/index.js';
 import { UserRole } from '../../services/userManagementService/index.js';
 import createContentItemTypes from '../../test/fixtureHelpers/createContentItemTypes.js';
 import createOrg from '../../test/fixtureHelpers/createOrg.js';
 import { makeTransactionalTestWithFixture } from '../../test/harness/transactionalTest.js';
 import { CoopError } from '../../utils/errors.js';
+import { GQLUserRole } from '../generated.js';
+import OrgAPI from './OrgApi.js';
 import { seedSystemRolesForOrg } from './rolePersistence.js';
 import { kyselyUserInsert } from './userKyselyPersistence.js';
 
@@ -262,6 +266,41 @@ describe('OrgAPI', () => {
           org.id,
         );
         expect(result.find((u) => u.id === otherUserId)).toBeUndefined();
+      },
+    );
+  });
+
+  describe('inviteUser', () => {
+    // The email copy previously said "24 hours" while getInviteUserToken
+    // accepts tokens for 2 weeks, so invitees gave up on links that still
+    // worked.
+    testWithFixture(
+      'emails a link whose stated expiry matches the 2-week token validity',
+      async ({ deps, org }) => {
+        const sendEmail = vi.fn<Dependencies['sendEmail']>(async () => true);
+        const orgApi = new OrgAPI(
+          deps.OrgCreationLogger,
+          deps.ApiKeyService,
+          sendEmail,
+          deps.SigningKeyPairService,
+          deps.Tracer,
+          deps.ModerationConfigService,
+          deps.UserManagementService,
+          deps.ConfigService,
+          deps.OrgSettingsService,
+          deps.ManualReviewToolService,
+          deps.KyselyPg,
+        );
+
+        await orgApi.inviteUser(
+          { email: faker.internet.email(), role: GQLUserRole.Analyst },
+          org.id,
+        );
+
+        expect(sendEmail).toHaveBeenCalledTimes(1);
+        const html = String(sendEmail.mock.calls[0][0].html);
+        expect(html).toContain('expires in 2 weeks');
+        expect(html).not.toMatch(/24 hours/);
       },
     );
   });
