@@ -98,8 +98,11 @@ export default class ExpiringEntryMap<K, V> {
           this.cleanupIterator = getIterator();
           break;
         }
-        const [key, { expiration, value }] = item;
-        if (expiration <= now) {
+        const [key, entry] = item;
+        const { expiration, value } = entry;
+        // An LRUMap iterator can still yield an entry that was deleted after
+        // the iterator reached it. Only evict if the key still maps to it.
+        if (expiration <= now && this.peek(key) === entry) {
           this.store.delete(key);
           // Call onItemEviction after the item's been removed
           this.onItemEviction?.(value, key).catch((_e) => {});
@@ -110,6 +113,13 @@ export default class ExpiringEntryMap<K, V> {
     };
 
     this.cleanupJobTimer = setTimeout(cleanupJob, cleanupInterval);
+  }
+
+  // Reads an entry without marking it as recently used.
+  private peek(key: K) {
+    return this.store instanceof LRUMap
+      ? this.store.find(key)
+      : this.store.get(key);
   }
 
   get(key: K) {
