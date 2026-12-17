@@ -6,8 +6,7 @@ import {
   MIN_PASSWORD_LENGTH,
   UserPermission,
 } from '../services/userManagementService/index.js';
-import { CoopError, isCoopErrorOfType } from '../utils/errors.js';
-import { type GraphQLUserParent } from './datasources/userKyselyPersistence.js';
+import { isCoopErrorOfType } from '../utils/errors.js';
 import {
   type GQLInviteUserToken,
   type GQLMutationResolvers,
@@ -140,22 +139,11 @@ const Query: GQLQueryResolvers = {
   },
 };
 
-type TSignUpResponse = { data: GraphQLUserParent } | CoopError;
-const SignUpResponse: ResolverMap<TSignUpResponse> = {
-  __resolveType(response) {
-    if (response instanceof CoopError) {
-      return 'SignUpUserExistsError';
-    } else {
-      return 'SignUpSuccessResponse';
-    }
-  },
-};
-
 const Mutation: GQLMutationResolvers = {
   async signUp(_, params, context) {
     try {
       const newUser = await context.dataSources.userAPI.signUp(params, context);
-      return { data: newUser };
+      return gqlSuccessResult({ data: newUser }, 'SignUpSuccessResponse');
     } catch (e: unknown) {
       if (isCoopErrorOfType(e, 'SignUpUserExistsError')) {
         return gqlErrorResult(e);
@@ -271,7 +259,7 @@ const Mutation: GQLMutationResolvers = {
 };
 
 export default mergeResolvers([
-  { Query, Mutation, SignUpResponse },
+  { Query, Mutation },
   actionResolvers,
   actionStatisticsResolvers,
   apiKeyResolvers,
