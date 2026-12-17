@@ -248,9 +248,30 @@ export default function RuleForm() {
   const onHideModal = () =>
     dispatch({ type: ReportingRuleFormReducerActionType.HideModal });
 
+  const showDeleteErrorModal = () =>
+    dispatch({
+      type: ReportingRuleFormReducerActionType.ShowModal,
+      payload: {
+        modalInfo: {
+          ...state.modalInfo,
+          title: 'Error Deleting Rule',
+          body: 'We encountered an error trying to delete your Rule. Please try again.',
+          okText: 'OK',
+          onOk: onHideModal,
+          okIsDangerButton: false,
+          cancelVisible: false,
+        },
+      },
+    });
+
   const [deleteRule] = useGQLDeleteReportingRuleMutation({
-    onError: () => {},
-    onCompleted: () => {
+    onError: showDeleteErrorModal,
+    onCompleted: (data) => {
+      // The server answers false, not an error, when the delete fails.
+      if (data.deleteReportingRule !== true) {
+        showDeleteErrorModal();
+        return;
+      }
       onHideModal();
       navigate('/dashboard/rules/report');
     },
@@ -1158,6 +1179,14 @@ export default function RuleForm() {
             <CoopButton
               icon={TrashCan}
               iconStyle="stroke"
+              disabled={
+                !(
+                  (canEditNonLiveRules &&
+                    rule?.status !== GQLReportingRuleStatus.Live) ||
+                  canEditLiveRules
+                )
+              }
+              disabledTooltipTitle="To delete Live Rules, ask your organization's admin to upgrade your role to Rules Manager or Admin."
               onClick={() =>
                 dispatch({
                   type: ReportingRuleFormReducerActionType.ShowModal,
