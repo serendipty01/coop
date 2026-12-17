@@ -91,6 +91,8 @@ export default function HashBanksDashboard() {
         <RowMutations
           onEdit={(event: MouseEvent) => editBank(id, event)}
           onDelete={(event: MouseEvent) => showModal(id, event)}
+          canEdit={canEditBanks}
+          editDisabledTooltipTitle="To edit Hash Banks, ask your organization's admin to upgrade your role to Rules Manager or Admin."
           canDelete={canEditBanks}
           deleteDisabledTooltipTitle="To delete Hash Banks, ask your organization's admin to upgrade your role to Rules Manager or Admin."
         />

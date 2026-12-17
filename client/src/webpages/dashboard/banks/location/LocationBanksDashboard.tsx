@@ -100,6 +100,8 @@ export default function LocationBanksDashboard() {
       <RowMutations
         onEdit={(event: MouseEvent) => editBank(id, event)}
         onDelete={(event: MouseEvent) => showModal(id, event)}
+        canEdit={canEditLocationBanks}
+        editDisabledTooltipTitle="To edit Location Banks, ask your organization's admin to upgrade your role to Rules Manager or Admin."
         canDelete={canEditLocationBanks}
         deleteDisabledTooltipTitle="To delete Location Banks, ask your organization's admin to upgrade your role to Rules Manager or Admin."
       />

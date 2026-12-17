@@ -259,16 +259,18 @@ export default function RulesDashboard() {
 
   const mutations = useCallback(
     (id: string) => {
+      const canMutateRule =
+        (canEditNonLiveRules &&
+          rules?.find((it) => it.id === id)?.statusIfUnexpired !==
+            GQLRuleStatus.Live) ||
+        canEditLiveRules;
       return (
         <RowMutations
           onEdit={(event: MouseEvent) => editRule(id, event)}
           onDelete={(event: MouseEvent) => showDeleteModal(id, event)}
-          canDelete={
-            (canEditNonLiveRules &&
-              rules?.find((it) => it.id === id)?.statusIfUnexpired !==
-                GQLRuleStatus.Live) ||
-            canEditLiveRules
-          }
+          canEdit={canMutateRule}
+          editDisabledTooltipTitle="To edit Live Rules, ask your organization's admin to upgrade your role to Rules Manager or Admin."
+          canDelete={canMutateRule}
           deleteDisabledTooltipTitle="To delete Live Rules, ask your organization's admin to upgrade your role to Rules Manager or Admin."
         />
       );

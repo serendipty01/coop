@@ -103,6 +103,8 @@ export default function TextBanksDashboard() {
       <RowMutations
         onEdit={(event: MouseEvent) => editBank(id, event)}
         onDelete={(event: MouseEvent) => showModal(id, event)}
+        canEdit={canEditTextBanks}
+        editDisabledTooltipTitle="To edit Text Banks, ask your organization's admin to upgrade your role to Rules Manager or Admin."
         canDelete={canEditTextBanks}
         deleteDisabledTooltipTitle="To delete Text Banks, ask your organization's admin to upgrade your role to Rules Manager or Admin."
       />

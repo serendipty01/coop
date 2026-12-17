@@ -713,6 +713,7 @@ export default function ManualReviewQueuesDashboard() {
                       canEdit={userHasPermissions(data.me?.permissions, [
                         GQLUserPermission.EditMrtQueues,
                       ])}
+                      editDisabledTooltipTitle="You do not have permission to edit this queue. Please contact an administrator."
                       onEdit={(event) => {
                         // This ensures that the row's onClick isn't called because
                         // the row is the parent component
